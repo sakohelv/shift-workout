@@ -32,9 +32,9 @@ async function tapText(label){
   for(let attempt=0;attempt<7;attempt++){
     const xml=await hierarchy(),nodes=xml.match(/<node\b[^>]*>/g)||[];
     const records=nodes.map(node=>Object.fromEntries(Array.from(node.matchAll(/([\w-]+)="([^"]*)"/g)).map(m=>[m[1],decode(m[2])])));
-    const footer=records.find(a=>a.text==='Months'||a['content-desc']==='Months');
+    const footer=records.find(a=>a.text==='Main navigation'||a['content-desc']==='Main navigation')||records.find(a=>a.text==='Months'||a['content-desc']==='Months');
     const footerBounds=footer&&(footer.bounds||'').match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
-    const footerTop=footerBounds?+footerBounds[2]:size().height*.86;
+    const footerTop=footerBounds?+footerBounds[2]-(footer.text==='Main navigation'||footer['content-desc']==='Main navigation'?0:32):size().height*.86;
     for(const attrs of records){
       if(attrs.text!==label&&attrs['content-desc']!==label)continue;
       const b=(attrs.bounds||'').match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
