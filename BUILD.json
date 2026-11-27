@@ -3,7 +3,7 @@
   "package": "app.shiftworkout.mobile",
   "minAndroid": 26,
   "targetAndroid": 36,
-  "bytes": 2014048,
-  "sha256": "8dcc6debbc4cfe352968c6fd2c57d82f138136caccef7e3d5eafae404d6c3041",
-  "builtAt": "2026-11-27T12:30:43.495Z"
+  "bytes": 4217757,
+  "sha256": "660270cd91378b1f28dc4e4a37cf5d6368aa24129177e98daeb9a93d0c2bdfa5",
+  "builtAt": "2026-11-27T12:41:43.483Z"
 }

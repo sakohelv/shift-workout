@@ -31,11 +31,18 @@ const size=()=>{const m=adb(['shell','wm','size']).match(/(\d+)x(\d+)/);return m
 async function tapText(label){
   for(let attempt=0;attempt<7;attempt++){
     const xml=await hierarchy(),nodes=xml.match(/<node\b[^>]*>/g)||[];
-    for(const node of nodes){
-      const attrs=Object.fromEntries(Array.from(node.matchAll(/([\w-]+)="([^"]*)"/g)).map(m=>[m[1],decode(m[2])]));
+    const records=nodes.map(node=>Object.fromEntries(Array.from(node.matchAll(/([\w-]+)="([^"]*)"/g)).map(m=>[m[1],decode(m[2])])));
+    const footer=records.find(a=>a.text==='Months'||a['content-desc']==='Months');
+    const footerBounds=footer&&(footer.bounds||'').match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
+    const footerTop=footerBounds?+footerBounds[2]:size().height*.86;
+    for(const attrs of records){
       if(attrs.text!==label&&attrs['content-desc']!==label)continue;
       const b=(attrs.bounds||'').match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
-      if(b&&+b[3]>+b[1]&&+b[4]>+b[2]){adb(['shell','input','tap',String(Math.round((+b[1]+ +b[3])/2)),String(Math.round((+b[2]+ +b[4])/2))]);await sleep(500);return;}
+      if(b&&+b[3]>+b[1]&&+b[4]>+b[2]){
+        const y=Math.round((+b[2]+ +b[4])/2);
+        if(!['Your week','Months','Programs','Workout'].includes(label)&&y>=footerTop-8)continue;
+        adb(['shell','input','tap',String(Math.round((+b[1]+ +b[3])/2)),String(y)]);await sleep(500);return;
+      }
     }
     const s=size();adb(['shell','input','swipe',String(Math.round(s.width/2)),String(Math.round(s.height*.76)),String(Math.round(s.width/2)),String(Math.round(s.height*.28)),'350']);await sleep(500);
   }
@@ -48,7 +55,7 @@ try{
   await waitText('Push / Pull / Legs');await waitText('Barbell bench press');await capture('week');
   await tapText('Months');await waitText('Your training path.');await capture('months');
   await tapText('Your week');await tapText('Start workout');await waitText('Exercise 1 of 6');
-  await tapText('Finish');await capture('workout');
+  await tapText('Position 3');await capture('workout');
   adb(['shell','am','force-stop','app.shiftworkout.mobile']);
   adb(['shell','am','start','-W','-n','app.shiftworkout.mobile/.MainActivity']);
   await waitText('Exercise 1 of 6');await capture('resumed');
